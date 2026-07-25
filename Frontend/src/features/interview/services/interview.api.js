@@ -3,11 +3,18 @@
 
 import axios from "axios";
 
-const api=axios.create({
-  baseURL:"http://localhost:3000",
-  withCredentials:true,
-})
+// const api=axios.create({
+//   baseURL:"http://localhost:3000",
+//   withCredentials:true,
+// })
 
+
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: "https://genai-resume-analyzer-nnv2.onrender.com",
+  withCredentials: true,
+});
 
 export const genrateInterviewReport= async ({jobDescription , selfDescription,resumeFile}) => {
   const formData=new FormData()
