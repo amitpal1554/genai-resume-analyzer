@@ -46,8 +46,13 @@ if(isUserAlreadyRegistered){
    {
 expiresIn:"1d"
 })
- res.cookie("token",token)
- res.status(201).json({
+res.cookie("token", token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    maxAge: 24 * 60 * 60 * 1000 // 1 din, jwt expiresIn se match karke
+})
+res.status(201).json({
     message:"User loggedIn successfully",
     user:{
         id:user._id,
@@ -55,6 +60,7 @@ expiresIn:"1d"
         email:user.email
     }
  })
+
 
 }
 
@@ -86,15 +92,20 @@ async function loginUserController(req,res){
     const token=jwt.sign({id:user._id,username:user.username},process.env.JWT_SECRET,{
         expiresIn:"1d"
     })
-    res.cookie("token",token)
-    res.status(200).json({
-        message:"User logged in successfully",
-        user:{
-            id:user._id,
-            username:user.username,
-            email:user.email
-        }
-    })
+res.cookie("token", token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    maxAge: 24 * 60 * 60 * 1000
+})
+res.status(200).json({
+    message:"User logged in successfully",
+    user:{
+        id:user._id,
+        username:user.username,
+        email:user.email
+    }
+})
 }
 
 
