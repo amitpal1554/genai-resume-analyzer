@@ -13,8 +13,9 @@ const app=express();
 app.use(cors({
     origin: [
         "http://localhost:5173",
-        "https://genai-resume-analyzer-1-x5nl.onrender.com"
-    ],
+        "https://genai-resume-analyzer-1-x5nl.onrender.com",
+        process.env.FRONTEND_ORIGIN
+    ].filter(Boolean),
     credentials: true
 }));
 

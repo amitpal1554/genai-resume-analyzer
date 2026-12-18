@@ -1,10 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <title>GenAI Resume Analyzer</title>
+    <script>
+      try {
+        if (localStorage.getItem('ap-genai-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch {
+        // Light is the default when storage is unavailable.
+      }
+    </script>
+    <link rel="stylesheet" href="/src/style.scss" />
   </head>
   <body>
     <div id="root"></div>

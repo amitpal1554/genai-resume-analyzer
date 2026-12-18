@@ -1,48 +1,21 @@
 import axios from "axios";
 
 
-// const api=axios.create({
-//     baseURL: "http://localhost:3000",
-//     withCredentials: true
-// });
-
 const api = axios.create({
-  baseURL: "https://genai-resume-analyzer-nnv2.onrender.com",
+  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "" : "https://genai-resume-analyzer-nnv2.onrender.com"),
   withCredentials: true,
+  timeout: 3000,
 });
 
-
-
-
 export async function register({ username, email, password }) {
-    
-    
-    
-    try {
-    const respose= await api.post("/api/auth/register", {
-        username,
-        email,
-        password
-    },);
-    return respose.data;
-} catch (err) {
-    console.log(err);
+  const response = await api.post("/api/auth/register", { username, email, password });
+  return response.data;
 }
-}
-
 
 export async function login({ email, password }) {
-    try {
-        const response = await api.post("/api/auth/login", {
-            email,
-            password
-        });
-        return response.data;
-    } catch (err) {
-        console.log(err);
-    }
+  const response = await api.post("/api/auth/login", { email, password });
+  return response.data;
 }
-
 
 export async function logout() {
     try {
@@ -57,10 +30,8 @@ export async function getMe() {
     try {
         const response = await api.get("/api/auth/get-me");
         return response.data;
-    
-    }
-
-     catch (err) {
+    } catch (err) {
         console.log(err);
+        return null;
     }
 }

@@ -1,0 +1,82 @@
+@use 'variables' as *;
+
+.stat-card {
+  @include glass-card;
+  @include glass-card-hover;
+  position: relative;
+  padding: 1.25rem 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  overflow: hidden;
+
+  .stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: $radius-md;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stat-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .stat-label {
+    font-size: 0.78rem;
+    color: $text-muted;
+    font-weight: 500;
+  }
+
+  .stat-value {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: $text-primary;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .stat-subtitle {
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+
+  .stat-chart {
+    position: absolute;
+    right: 0.9rem;
+    bottom: 0.85rem;
+    width: 90px;
+    height: 32px;
+    opacity: 0.9;
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  // color variants
+  &.stat-card-purple {
+    .stat-icon { background: var(--accent-bg); color: $color-purple-light; }
+    .stat-subtitle { color: $color-purple-light; }
+    .stat-chart { color: $color-purple-light; }
+  }
+  &.stat-card-green {
+    .stat-icon { background: var(--success-bg); color: $color-green-light; }
+    .stat-subtitle { color: $color-green-light; }
+    .stat-chart { color: $color-green-light; }
+  }
+  &.stat-card-blue {
+    .stat-icon { background: var(--info-bg); color: $color-blue-light; }
+    .stat-subtitle { color: $color-blue-light; }
+    .stat-chart { color: $color-blue-light; }
+  }
+  &.stat-card-orange {
+    .stat-icon { background: var(--warning-bg); color: $color-orange-light; }
+    .stat-subtitle { color: $color-orange-light; }
+    .stat-chart { color: $color-orange-light; }
+  }
+}

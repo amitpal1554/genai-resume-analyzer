@@ -117,7 +117,6 @@ import { useContext } from "react";
 import {
   getAllInterviewReports,
   genrateInterviewReport,
-  getInterviewReportById,
   generateResumePdf
 } from "../services/interview.api";
 
@@ -135,65 +134,28 @@ export const useInterview = () => {
   const {
     loading,
     setLoading,
-    report,
-    setReport,
+    generating,
+    setGenerating,
+    generationLock,
     reports,
     setReports,
   } = context;
 
-  // Generate Interview Report
-  const generateReport = async ({
-    jobDescription,
-    selfDescription,
-    resumeFile,
-  }) => {
-    setLoading(true);
-    let response = null;
+  const generateReport = async ({ jobDescription, selfDescription, resumeFile }) => {
+    if (generationLock.current) return null;
+
+    generationLock.current = true;
+    setGenerating(true);
     try {
-      response = await genrateInterviewReport({
-        jobDescription,
-        selfDescription,
-        resumeFile,
-      });
-      setReport(response.interviewReport);
-    } catch (error) {
-      console.log(error);
+      const { interviewReport } = await genrateInterviewReport({ jobDescription, selfDescription, resumeFile });
+      if (!interviewReport?._id) throw new Error("Analysis response did not contain a report ID.");
+      return interviewReport;
     } finally {
-      setLoading(false);
+      generationLock.current = false;
+      setGenerating(false);
     }
-    return response?.interviewReport;
   };
 
-  // Get Report By ID
-  // const getReportById = async (interviewId) => {
-  //   setLoading(true);
-  //   let response = null;
-  //   try {
-  //     response = await getInterviewReportById(interviewId);
-  //     setReport(response.interviewReport);
-  //   } catch (error) {
-  //     console.log(error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  //   return response?.interviewReport;
-  // };
-
-const getReportById = async (interviewId) => {
-    console.log("getReportById CALLED with id:", interviewId);  // sabse pehli line
-    setLoading(true);
-    let response = null;
-    try {
-      response = await getInterviewReportById(interviewId);
-      console.log("FULL RESPONSE:", response);
-      setReport(response.interviewReport);
-    } catch (error) {
-      console.log("ERROR:", error);
-    } finally {
-      setLoading(false);
-    }
-    return response?.interviewReport;
-};
   // Get All Reports
   const getReports = async () => {
     setLoading(true);
@@ -206,7 +168,7 @@ const getReportById = async (interviewId) => {
     } finally {
       setLoading(false);
     }
-    return response.interviewReports;
+    return response?.interviewReports;
   };
 
 
@@ -215,34 +177,23 @@ const getReportById = async (interviewId) => {
 
 
 
-   const getResumePdf = async (interviewReportId) => {
-        setLoading(true)
-        let response = null
-        try {
-            response = await generateResumePdf({ interviewReportId })
-            const url = window.URL.createObjectURL(new Blob([ response ], { type: "application/pdf" }))
-            const link = document.createElement("a")
-            link.href = url
-            link.setAttribute("download", `resume_${interviewReportId}.pdf`)
-            document.body.appendChild(link)
-            link.click()
-        }
-        catch (error) {
-            console.log(error)
-        } finally {
-            setLoading(false)
-        }
-    }
-
-
-
+  const getResumePdf = async (interviewReportId) => {
+    const pdf = await generateResumePdf({ interviewReportId });
+    const url = URL.createObjectURL(pdf);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `resume_${interviewReportId}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   return {
     loading,
-    report,
+    generating,
     reports,
     generateReport,
-    getReportById,
     getReports,
     getResumePdf
   };

@@ -1,0 +1,95 @@
+@use 'variables' as *;
+
+.recent-activity-card {
+  @include glass-card;
+  padding: 1.3rem 1.4rem 1.4rem;
+}
+
+.activity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.1rem;
+
+  h2 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: $text-primary;
+  }
+}
+
+.view-all-btn {
+  border: none;
+  background: transparent;
+  color: $color-purple-light;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color $transition-fast;
+  @include focus-ring;
+
+  &:hover {
+    color: $color-blue-light;
+  }
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+
+  &:not(:last-child) {
+    padding-bottom: 0.95rem;
+    border-bottom: 1px solid $border-color;
+  }
+}
+
+.activity-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--accent-bg);
+  color: $color-purple-light;
+}
+
+.activity-item:nth-child(1) .activity-icon { background: var(--success-bg); color: $color-green-light; }
+.activity-item:nth-child(2) .activity-icon { background: var(--info-bg); color: $color-blue-light; }
+.activity-item:nth-child(3) .activity-icon { background: var(--accent-bg); color: $color-purple-light; }
+.activity-item:nth-child(4) .activity-icon { background: var(--success-bg); color: $color-green-light; }
+
+.activity-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-title {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: $text-primary;
+}
+
+.activity-description {
+  font-size: 0.75rem;
+  color: $text-muted;
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-date {
+  font-size: 0.68rem;
+  color: $text-muted;
+  white-space: nowrap;
+  flex-shrink: 0;
+}

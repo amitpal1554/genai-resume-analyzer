@@ -1,28 +1,38 @@
-import React from 'react'
-import ResumeUploader from './ResumeUploader'
-import SelfDescription from './SelfDescription'
+import { ChevronRight, FileText } from 'lucide-react';
+import ResumeUploader from './ResumeUploader.jsx';
+import SelfDescription from './SelfDescription.jsx';
 
-const ProfilePanel = ({ resumeName, onFileChange, selfValue, onSelfChange }) => {
+export default function ProfilePanel({
+  resumeFile,
+  onFileChange,
+  uploadError,
+  onUploadError,
+  uploadButtonRef,
+  selfValue,
+  onSelfChange,
+  disabled,
+}) {
   return (
-    <div className="right panel profile-panel">
-      <div className="panel-header">
-        <div className="title">Your Profile</div>
-        <div className="badge small">Best Results</div>
-      </div>
-
-      <div className="profile-box">
-        <ResumeUploader fileName={resumeName} onFileChange={onFileChange} />
-
-        <div className="or-sep"><span>OR</span></div>
-
-        <SelfDescription value={selfValue} onChange={onSelfChange} />
-
-        <div className="info-box">
-          <div className="info-text">Either a <strong>Resume</strong> or a <strong>Self Description</strong> is required to generate a personalized plan.</div>
+    <section className="analysis-panel" aria-labelledby="resume-heading">
+      <div className="analysis-panel__intro">
+        <span className="analysis-panel__icon"><FileText size={19} aria-hidden="true" /></span>
+        <div>
+          <h2 className="analysis-panel__heading" id="resume-heading">Your resume</h2>
+          <p>Upload the PDF you plan to submit.</p>
         </div>
       </div>
-    </div>
-  )
+      <ResumeUploader
+        file={resumeFile}
+        onFileChange={onFileChange}
+        error={uploadError}
+        onError={onUploadError}
+        buttonRef={uploadButtonRef}
+        disabled={disabled}
+      />
+      <details className="analysis-context">
+        <summary><ChevronRight size={16} aria-hidden="true" /> Add context <span>(optional)</span></summary>
+        <SelfDescription value={selfValue} onChange={onSelfChange} readOnly={disabled} />
+      </details>
+    </section>
+  );
 }
-
-export default ProfilePanel

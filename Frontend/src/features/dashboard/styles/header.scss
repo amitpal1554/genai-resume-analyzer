@@ -1,0 +1,94 @@
+.dash-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 70px;
+  padding: 0.5rem var(--dash-gutter);
+  border-bottom: 1px solid var(--dash-border);
+  background: var(--dash-surface);
+}
+
+.dash-breadcrumb, .dash-header-actions, .dash-account {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.dash-breadcrumb {
+  color: var(--dash-muted);
+  font-size: 0.84rem;
+
+  strong { color: var(--dash-ink); font-weight: 650; }
+}
+
+.dash-header-actions {
+  min-width: 0;
+  gap: 0.85rem;
+
+  .theme-toggle {
+    border-color: var(--dash-border);
+    background: var(--dash-surface);
+    color: var(--dash-ink);
+
+    &:hover { background: var(--dash-hover); }
+  }
+}
+
+.dash-avatar {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--dash-border);
+  background: var(--dash-tint);
+  color: var(--dash-accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.dash-account {
+  min-width: 0;
+  padding-left: 0.8rem;
+  border-left: 1px solid var(--dash-border);
+}
+
+.dash-account-name {
+  max-width: 12rem;
+  color: var(--dash-ink);
+  font-size: 0.84rem;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-intro {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  width: min(100%, 1460px);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 3.4vw, 2.6rem) var(--dash-gutter) 1.5rem;
+
+  h1 {
+    font-size: clamp(2.05rem, 3.4vw, 3.1rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.053em;
+  }
+
+  p { margin-top: 0.5rem; color: var(--dash-muted); font-size: 0.95rem; overflow-wrap: anywhere; }
+  > div { min-width: 0; }
+}
+
+@media (max-width: 740px) {
+  .dash-topbar { min-height: 53px; padding-block: 0.25rem; }
+  .dash-account-name, .dashboard-layout .dash-intro > .dash-button { display: none; }
+  .dash-header-actions { gap: 0.45rem; }
+  .dash-account { padding: 0; border: 0; }
+}

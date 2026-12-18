@@ -1,6 +1,5 @@
 .button{
     border: none;
-    outline: none;
     padding-inline: 1.5rem;
     padding-block: 0.75rem;
     border-radius: 0.5rem;
@@ -9,8 +8,12 @@
     transition: all 0.3s ease-in-out;
 
     &.primary-button{
-        background-color: #6c2033;
-        color: whitesmoke;
+        background-color: var(--primary);
+        color: var(--on-primary);
+
+        &:hover {
+            background-color: var(--primary-hover);
+        }
     }
 
     &.active{

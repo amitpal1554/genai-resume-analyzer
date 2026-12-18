@@ -1,0 +1,18 @@
+.cta-section { padding-block: clamp(3.25rem, 7vw, 6rem); }
+
+.cta-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  padding: clamp(1.4rem, 5vw, 4rem);
+  border-radius: 20px;
+  color: var(--forest-text);
+  background: radial-gradient(ellipse at top right, #315b43, transparent 65%), var(--forest);
+
+  p { margin-top: 0.65rem; color: var(--forest-muted); line-height: 1.55; }
+  .landing-button { background: var(--forest-accent); color: #142f25; }
+  .landing-button:hover { background: #e2f0cd; }
+  .landing-button:focus-visible { outline-color: var(--forest-accent); }
+}

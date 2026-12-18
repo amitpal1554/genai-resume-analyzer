@@ -1,118 +1,5 @@
-const pdfParse=require("pdf-parse")
-const {generateInterviewReport,generateResumePdf}=require("../services/ai.service")
-const interviewReportModel=require("../models/interviewReport.model")
-
-
-
-
-
-
-
-
-
-// async function generateInterViewReportController(req,res){
-   
-// if (!req.file) {
-//     return res.status(400).json({
-//         message: "Resume PDF is required"
-//     });
-// }
-
-
-
-// const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText();
-
-// const { selfDescription, jobDescription } = req.body;
-
-//     const interViewReportAi=await  generateInterviewReport({
-//         resume:resumeContent.text,
-//         selfDescription,
-//         jobDescription
-//     })
-// const interviewReport = await interviewReportModel.create({
-//     user: req.user.id,
-//     resume: resumeContent.text,
-//     selfDescription,
-//     jobDescription,
-//     title: interViewReportAi.title || "Software Engineer",
-//     ...interViewReportAi
-// });
-//     res.status(201).json({
-//         message:"Interview report genrated successfully",
-//         interviewReport
-//     })
-// }
-
-
-
-
-
-async function generateInterViewReportController(req, res) {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ message: "Resume PDF is required" });
-    }
-
-    const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText();
-
-    const { selfDescription, jobDescription } = req.body;
-
-    const interViewReportAi = await generateInterviewReport({
-      resume: resumeContent.text,
-      selfDescription,
-      jobDescription
-    });
-
-    const interviewReport = await interviewReportModel.create({
-      user: req.user.id,
-      resume: resumeContent.text,
-      selfDescription,
-      jobDescription,
-      title: interViewReportAi.title || "Software Engineer",
-      ...interViewReportAi
-    });
-
-    return res.status(201).json({
-      message: "Interview report generated successfully",
-      interviewReport
-    });
-
-} catch (err) {
-    console.error("generateInterViewReportController error:", err);
-
-    const isOverloadOrNetwork =
-        err?.status === 503 ||
-        err?.error?.code === 503 ||
-        err?.error?.status === 'UNAVAILABLE' ||
-        err?.message === 'fetch failed';
-
-    if (isOverloadOrNetwork) {
-      return res.status(503).json({
-        message: "AI service is currently busy or unreachable. Please try again in a moment."
-      });
-    }
-
-    return res.status(500).json({
-      message: "Something went wrong while generating the report."
-    });
-}
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-/**
- * @description Controller to get interview report by interviewId.
- */
+const { generateResumePdf } = require("../services/ai.service");
+const interviewReportModel = require("../models/interviewReport.model");
 
 async function getInterviewReportByIdController(req,res){
    const {interviewId} =req.params
@@ -162,7 +49,7 @@ async function getAllInterviewReportsController(req,res){
 async function generateResumePdfController(req, res) {
     const { interviewReportId } = req.params
 
-    const interviewReport = await interviewReportModel.findById(interviewReportId)
+    const interviewReport = await interviewReportModel.findOne({ _id: interviewReportId, user: req.user.id })
 
     if (!interviewReport) {
         return res.status(404).json({
@@ -188,7 +75,7 @@ async function generateResumePdfController(req, res) {
 
 module.exports={
 
-generateInterViewReportController, getInterviewReportByIdController,
+getInterviewReportByIdController,
 getAllInterviewReportsController,
 generateResumePdfController
 }

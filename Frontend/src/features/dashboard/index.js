@@ -1,0 +1,15 @@
+export { default as Dashboard } from './pages/Dashboard';
+export { default as DashboardLayout } from './components/DashboardLayout';
+export { default as Sidebar } from './components/Sidebar';
+export { default as DashboardHeader } from './components/DashboardHeader';
+export { default as StatCard } from './components/StatCard';
+export { default as ResumeAnalysisCard } from './components/ResumeAnalysisCard';
+export { default as ScoreRing } from './components/ScoreRing';
+export { default as ScoreBreakdown } from './components/ScoreBreakdown';
+export { default as AISuggestion } from './components/AISuggestion';
+export { default as SkillGapSection } from './components/SkillGapSection';
+export { default as SkillGapCard } from './components/SkillGapCard';
+export { default as QuickActions } from './components/QuickActions';
+export { default as QuickActionCard } from './components/QuickActionCard';
+export { default as AISummary } from './components/AISummary';
+export { default as RecentActivity } from './components/RecentActivity';

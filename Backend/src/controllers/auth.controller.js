@@ -3,6 +3,15 @@ const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
 const tokenBlacklistModel = require("../models/blacklist.model")
 
+function tokenCookieOptions(req) {
+    const localRequest = ["localhost", "127.0.0.1", "[::1]"].includes(req.hostname);
+    return {
+        httpOnly: true,
+        secure: !localRequest,
+        sameSite: localRequest ? "lax" : "none"
+    };
+}
+
 
 
 
@@ -47,9 +56,7 @@ if(isUserAlreadyRegistered){
 expiresIn:"1d"
 })
 res.cookie("token", token, {
-    httpOnly: true,
-    secure: true,
-    sameSite: "none",
+    ...tokenCookieOptions(req),
     maxAge: 24 * 60 * 60 * 1000 // 1 din, jwt expiresIn se match karke
 })
 res.status(201).json({
@@ -93,9 +100,7 @@ async function loginUserController(req,res){
         expiresIn:"1d"
     })
 res.cookie("token", token, {
-    httpOnly: true,
-    secure: true,
-    sameSite: "none",
+    ...tokenCookieOptions(req),
     maxAge: 24 * 60 * 60 * 1000
 })
 res.status(200).json({
@@ -119,11 +124,9 @@ async function logoutUserController(req,res){
     const token=req.cookies.token;
     if(token){
         await tokenBlacklistModel.create({token})
-        res.clearCookie("token")
-        res.status(200).json({
-            message:"User logged out successfully"
-        })
-    }      
+    }
+    res.clearCookie("token", tokenCookieOptions(req));
+    return res.status(200).json({ message: "User logged out successfully" });
 }
 
 

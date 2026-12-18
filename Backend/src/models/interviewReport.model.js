@@ -93,6 +93,7 @@ const interviewReportSchema = new mongoose.Schema(
     selfDescription: {
       type: String,
     },
+    scoreSource: { type: String, enum: ['keyword'] },
     matchScore: {
       type: Number,
       min: [0, "Match score cannot be less than 0"],

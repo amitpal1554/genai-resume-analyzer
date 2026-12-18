@@ -55,7 +55,7 @@ git clone https://github.com/amitpal1554/genai-resume-analyzer.git
 ```bash
 cd Backend
 npm install
-npm run dev
+npm start
 ```
 
 ### Frontend
@@ -71,11 +71,13 @@ npm run dev
 Create a `.env` file inside the Backend folder.
 
 ```
-PORT=
+PORT=3001
 MONGO_URI=
 JWT_SECRET=
-GOOGLE_API_KEY=
+GOOGLE_GENAI_API_KEY=
 ```
+
+Open http://localhost:5173. Vite proxies development API requests to port 3001. If you change the backend port, start Vite with `API_PROXY_TARGET` set to the matching backend URL.
 
 ## Future Improvements
 
@@ -88,3 +90,30 @@ GOOGLE_API_KEY=
 ## Author
 
 **Amit Pal**
+
+
+## AI Mock Interview and quick resume analysis
+
+The dashboard offers AI Mock Interview from a saved report or a direct PDF upload.
+The initial report uses a keyword match estimate. Open Interview questions or
+Preparation plan to generate and save the detail on demand.
+
+For local development, install Ollama and download the model once:
+
+```powershell
+ollama pull qwen3:1.7b
+```
+
+In the backend environment, set `ENABLE_LOCAL_AI=1` and keep Ollama on
+`127.0.0.1:11434`. Optionally set `OLLAMA_INTERVIEW_MODEL` if a different local
+model is installed. Restart the backend after changing the environment.
+
+For production, build the frontend normally with `npm run build`. The browser
+loads a WebLLM model when a user requests AI. The site must be served over HTTPS,
+and the browser needs WebGPU and enough graphics memory. The first download
+takes longer than subsequent requests. Guided practice works without WebGPU.
+Ollama is not needed on the deployed backend. Set the frontend build's VITE_API_URL to the deployed API and set FRONTEND_ORIGIN
+on the backend to the exact deployed frontend origin if using a new domain.
+
+The mock interview and quick resume analysis do not use a paid AI API.
+The existing AI-assisted resume PDF rewrite still uses its Gemini configuration.

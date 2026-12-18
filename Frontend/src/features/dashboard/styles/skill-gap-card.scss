@@ -1,0 +1,105 @@
+@use 'variables' as *;
+
+.skill-gap-card {
+  padding: 1rem;
+  border-radius: $radius-md;
+  background: $bg-card-soft;
+  border: 1px solid $border-color;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  transition: border-color $transition-fast, transform $transition-fast;
+
+  &:hover {
+    border-color: $border-color-strong;
+    transform: translateY(-2px);
+  }
+}
+
+.skill-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.skill-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+
+.skill-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: $text-primary;
+}
+
+.priority-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  border-radius: $radius-pill;
+  white-space: nowrap;
+
+  &.priority-high {
+    color: $color-red;
+    background: var(--danger-bg);
+  }
+  &.priority-medium {
+    color: $color-orange-light;
+    background: var(--warning-bg);
+  }
+  &.priority-low {
+    color: $color-blue-light;
+    background: var(--info-bg);
+  }
+}
+
+.skill-badge {
+  &.badge-high {
+    background: var(--danger-bg);
+    color: $color-red;
+  }
+  &.badge-medium {
+    background: var(--warning-bg);
+    color: $color-orange-light;
+  }
+  &.badge-low {
+    background: var(--info-bg);
+    color: $color-blue-light;
+  }
+}
+
+.skill-match {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.match-bar {
+  height: 6px;
+  border-radius: $radius-pill;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.match-fill {
+  height: 100%;
+  border-radius: $radius-pill;
+  background: $gradient-purple;
+  transition: width 0.6s ease;
+}
+
+.match-text {
+  font-size: 0.72rem;
+  color: $text-muted;
+  font-weight: 500;
+}

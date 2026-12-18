@@ -1,0 +1,176 @@
+@use 'variables' as *;
+
+.resume-analysis-card {
+  @include glass-card;
+  padding: 1.4rem 1.5rem 1.6rem;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.3rem;
+
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: $text-primary;
+  }
+}
+
+.status-badge {
+  padding: 0.28rem 0.7rem;
+  border-radius: $radius-pill;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--success-bg);
+  color: $color-green-light;
+}
+
+.resume-analysis-content {
+  display: grid;
+  grid-template-columns: 200px 1fr 1.3fr;
+  gap: 1.75rem;
+  align-items: center;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+}
+
+// Left: resume preview thumbnail
+.resume-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  text-align: center;
+}
+
+.file-thumb {
+  position: relative;
+  width: 130px;
+  height: 150px;
+  border-radius: $radius-md;
+  background: var(--surface-subtle);
+  box-shadow: var(--shadow-sm);
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  .file-thumb-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: $gradient-purple;
+    margin-bottom: 4px;
+  }
+
+  .file-thumb-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .line {
+      height: 3px;
+      border-radius: 2px;
+      background: var(--border-strong);
+
+      &.w-30 { width: 30%; }
+      &.w-40 { width: 40%; }
+      &.w-50 { width: 50%; }
+      &.w-60 { width: 60%; }
+      &.w-70 { width: 70%; }
+      &.w-80 { width: 80%; }
+      &.w-90 { width: 90%; }
+    }
+  }
+
+  .file-thumb-icon {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    color: $color-purple-dark;
+    opacity: 0.55;
+  }
+}
+
+.file-info {
+  .file-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: $text-primary;
+    max-width: 160px;
+  }
+
+  .file-size {
+    font-size: 0.72rem;
+    color: $text-muted;
+    margin-top: 2px;
+  }
+}
+
+.view-resume-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: $radius-md;
+  border: 1px solid $border-glow;
+  background: var(--accent-bg);
+  color: $color-purple-light;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background $transition-fast, border-color $transition-fast;
+  @include focus-ring;
+
+  &:hover {
+    background: var(--surface-hover);
+    border-color: $color-purple-light;
+  }
+}
+
+// Center: score ring section
+.score-ring-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 1rem;
+  border-left: 1px solid $border-color;
+  border-right: 1px solid $border-color;
+
+  @media (max-width: 900px) {
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid $border-color;
+    border-bottom: 1px solid $border-color;
+    padding: 1.25rem 0;
+  }
+}
+
+.score-status {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: $color-green-light;
+}
+
+// Right: score breakdown
+.score-breakdown-section {
+  h3 {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: $text-primary;
+    margin-bottom: 0.9rem;
+  }
+
+  @media (max-width: 900px) {
+    width: 100%;
+  }
+}

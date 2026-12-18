@@ -1,32 +1,40 @@
-import {createBrowserRouter} from "react-router-dom";
+import { createBrowserRouter, Outlet } from "react-router-dom";
 import Login from "./features/auth/page/Login";
 import Register from "./features/auth/page/Register";
 import Protected from "./features/auth/components/protected";
-import Home from "./features/interview/pages/Home";
-import Interview from "./features/interview/pages/interview";
-
+import Dashboard from "./features/dashboard/pages/Dashboard";
+import LandingHome from "./features/home/pages/Home";
+import InterviewHome from "./features/interview/pages/Home";
+import { LegacyReportRedirect } from "./features/interview/pages/InterviewReportLayout";
 
 export const router = createBrowserRouter([
-
     {
-        path: "/login",
-        element: <Login />
+        element: <LandingHome />,
+        children: [
+            { index: true, element: <Login /> },
+            { path: "/login", element: <Login /> },
+            { path: "/register", element: <Register /> },
+        ],
     },
     {
-        path: "/register",
-        element: <Register />
-    },{
-        path: "/",
-        element: <Protected>
-            <Home/>
-        </Protected>
+        path: "/dashboard",
+        element: (
+            <Protected>
+                <Dashboard />
+            </Protected>
+        ),
     },
     {
-        path:"/interview/:interviewId",
-        element: <Protected>
-                     <Interview/>
-                 </Protected>
-    }
-
-
-])
+        path: "/interview",
+        element: (
+            <Protected>
+                <Outlet />
+            </Protected>
+        ),
+        children: [
+            { index: true, element: <InterviewHome /> },
+            { path: ":interviewId", element: <LegacyReportRedirect /> },
+            { path: ":interviewId/practice", element: <LegacyReportRedirect practice /> },
+        ],
+    },
+]);

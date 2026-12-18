@@ -1,0 +1,56 @@
+@use 'variables' as *;
+
+.quick-action-card {
+  @include glass-card;
+  @include glass-card-hover;
+  position: relative;
+  text-align: left;
+  padding: 1.15rem;
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  @include focus-ring;
+
+  .action-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: $radius-md;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-bg);
+    color: $color-purple-light;
+  }
+
+  .action-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: $text-primary;
+  }
+
+  .action-description {
+    font-size: 0.76rem;
+    color: $text-muted;
+  }
+
+  .action-arrow {
+    position: absolute;
+    right: 1.1rem;
+    bottom: 1.1rem;
+    color: $text-muted;
+    transition: transform $transition-fast, color $transition-fast;
+  }
+
+  &:hover .action-arrow {
+    transform: translateX(3px);
+    color: $color-purple-light;
+  }
+
+  &:nth-child(1) .action-icon { background: var(--accent-bg); color: $color-purple-light; }
+  &:nth-child(2) .action-icon { background: var(--success-bg); color: $color-green-light; }
+  &:nth-child(3) .action-icon { background: var(--info-bg); color: $color-blue-light; }
+  &:nth-child(4) .action-icon { background: var(--warning-bg); color: $color-orange-light; }
+}

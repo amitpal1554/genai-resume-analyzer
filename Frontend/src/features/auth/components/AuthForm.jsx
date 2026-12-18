@@ -1,0 +1,129 @@
+import { useState } from 'react';
+import { ArrowRight, Eye, EyeOff, LockKeyhole, LogIn, Mail, UserRound, UserRoundPlus } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth.js';
+import '../auth.form.scss';
+
+function getErrorMessage(error, fallback) {
+  const status = error.response?.status;
+  const message = error.response?.data?.message;
+
+  if (status >= 400 && status < 500 && typeof message === 'string' && message.trim()) {
+    return message;
+  }
+
+  if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+    return 'The request timed out. Please try again.';
+  }
+
+  if (error.code === 'ERR_NETWORK') {
+    return 'Could not reach the server. Please try again.';
+  }
+
+  return fallback;
+}
+
+export default function AuthForm({ mode }) {
+  const isRegister = mode === 'register';
+  const { handleLogin, handleRegister, loading } = useAuth();
+  const navigate = useNavigate();
+  const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (pending || loading) return;
+
+    const fields = new FormData(event.currentTarget);
+    const email = fields.get('email');
+    const password = fields.get('password');
+    setErrorMessage('');
+    setPending(true);
+
+    try {
+      if (isRegister) {
+        await handleRegister(fields.get('username'), email, password);
+      } else {
+        await handleLogin(email, password);
+      }
+      navigate('/dashboard');
+    } catch (error) {
+      setErrorMessage(getErrorMessage(
+        error,
+        isRegister ? 'Could not create your account. Please try again.' : 'Could not log in. Please try again.',
+      ));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const action = isRegister ? 'Create account' : 'Sign in';
+  const pendingLabel = isRegister ? 'Creating your account…' : 'Signing in…';
+
+  return (
+    <section className="auth-card" aria-labelledby="auth-heading">
+      <div className="auth-card-inner">
+        <div className="auth-intro">
+          <span className="auth-mark">{isRegister ? <UserRoundPlus size={22} aria-hidden="true" /> : <LogIn size={22} aria-hidden="true" />}</span>
+          <h2 id="auth-heading">{isRegister ? 'Create your account' : 'Welcome back'}</h2>
+          <p>{isRegister ? 'Set up your workspace to analyze your resume and practice interviews.' : 'Sign in to continue to your career workspace.'}</p>
+        </div>
+        <form onSubmit={handleSubmit} aria-busy={pending}>
+          {isRegister && (
+            <div className="input-group">
+              <label htmlFor="username">Username</label>
+              <div className="auth-field">
+                <UserRound size={18} aria-hidden="true" />
+                <input id="username" name="username" type="text" autoComplete="username" placeholder="Your username" required readOnly={pending} />
+              </div>
+            </div>
+          )}
+          <div className="input-group">
+            <label htmlFor="email">Email address</label>
+            <div className="auth-field">
+              <Mail size={18} aria-hidden="true" />
+              <input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required readOnly={pending} />
+            </div>
+          </div>
+          <div className="input-group">
+            <label htmlFor="password">Password</label>
+            <div className="auth-field">
+              <LockKeyhole size={18} aria-hidden="true" />
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={isRegister ? 'new-password' : 'current-password'}
+                placeholder={isRegister ? 'Choose a password' : 'Enter your password'}
+                required
+                readOnly={pending}
+              />
+              <button
+                className="auth-password-toggle"
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-controls="password"
+              >
+                {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+              </button>
+            </div>
+          </div>
+          {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
+          <button className="landing-button auth-submit" type="submit" disabled={pending || loading}>
+            {pending ? pendingLabel : action}
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </form>
+        <span className="auth-status" role="status">
+          {pending ? pendingLabel : loading ? 'Checking your session…' : ''}
+        </span>
+        <p className="auth-switch">
+          {isRegister ? 'Already have an account? ' : 'New to GenAI? '}
+          <Link to={isRegister ? '/login' : '/register'}>{isRegister ? 'Sign in' : 'Create an account'}</Link>
+        </p>
+      </div>
+    </section>
+  );
+}

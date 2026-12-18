@@ -1,0 +1,40 @@
+@use 'variables' as *;
+
+.score-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.breakdown-row {
+  display: grid;
+  grid-template-columns: 88px 1fr 52px;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.breakdown-label {
+  font-size: 0.8rem;
+  color: $text-secondary;
+  font-weight: 500;
+}
+
+.breakdown-bar {
+  height: 7px;
+  border-radius: $radius-pill;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.breakdown-progress {
+  height: 100%;
+  border-radius: $radius-pill;
+  transition: width 0.6s ease;
+}
+
+.breakdown-score {
+  font-size: 0.76rem;
+  color: $text-muted;
+  font-weight: 600;
+  text-align: right;
+}

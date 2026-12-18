@@ -1,18 +1,17 @@
-import React from 'react'
-
-const SelfDescription = ({ value, onChange }) => {
+export default function SelfDescription({ value, onChange, readOnly }) {
   return (
-    <div className="input-group">
-      <label htmlFor="selfDescription">Quick Self-Description</label>
+    <div className="analysis-field">
+      <label htmlFor="selfDescription">Relevant experience or skills</label>
       <textarea
         id="selfDescription"
         name="selfDescription"
         value={value}
         onChange={onChange}
-        placeholder="Briefly describe your experience, key skills, and years of experience"
+        readOnly={readOnly}
+        rows={3}
+        maxLength={6000}
+        placeholder="For example, a recent project missing from your resume."
       />
     </div>
-  )
+  );
 }
-
-export default SelfDescription

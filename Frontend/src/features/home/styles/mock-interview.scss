@@ -1,0 +1,24 @@
+.mock-interview-inner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(1.15rem, 5vw, 4rem);
+  padding: clamp(1.4rem, 5vw, 4rem);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface-subtle);
+}
+
+.mock-example {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+
+  div { display: flex; align-items: center; gap: 0.55rem; color: var(--accent); font-size: 0.8rem; font-weight: 750; }
+  p { margin-top: 0.85rem; font-family: 'Manrope', system-ui, sans-serif; font-size: clamp(1.05rem, 2.05vw, 1.43rem); font-weight: 650; line-height: 1.48; letter-spacing: -0.03em; }
+}
+
+@media (max-width: 760px) {
+  .mock-interview-inner { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,97 @@
+.dashboard-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 2.8rem;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.55rem 1rem 1rem;
+  background: #152e23;
+  color: #f4f8ef;
+  --dash-focus: #d3e9b0;
+  z-index: 2;
+}
+
+.dash-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: fit-content;
+  margin-inline: 0.35rem;
+  color: inherit;
+  text-decoration: none;
+
+  strong, small { display: block; }
+  strong { font-family: 'Manrope', sans-serif; font-size: 1.13rem; line-height: 1.15; letter-spacing: -0.045em; }
+  small { margin-top: 0.2rem; color: #bfd0c2; font-size: 0.68rem; }
+}
+
+.dash-brand-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 39px;
+  height: 39px;
+  border-radius: 11px;
+  background: #d1e8af;
+  color: #183527;
+}
+
+.dash-nav {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.dash-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #c6d7ca;
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 650;
+  line-height: 1.28;
+  cursor: pointer;
+
+  svg { flex: none; }
+  &:hover { color: #fff; background: #244436; }
+}
+
+.dash-nav-item--active {
+  background: #2b4a3b;
+  border-color: #3b5a48;
+  color: #e3f2d5;
+
+  svg { color: #d1e8af; }
+}
+
+.dash-signout {
+  margin-top: auto;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+@media (max-width: 740px) {
+  .dashboard-sidebar {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem var(--dash-gutter) 0.65rem;
+  }
+
+  .dash-brand { margin: 0; }
+  .dash-nav { grid-column: 1 / -1; grid-row: 2; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 1fr); }
+  .dash-nav-item { justify-content: center; gap: 0.35rem; padding-inline: 0.35rem; font-size: 0.8rem; }
+  .dash-signout { margin: 0; padding-inline: 0.45rem; }
+}
+
+@media (max-width: 480px) {
+  .dash-nav-item svg { display: none; }
+  .dash-signout svg { display: block; }
+}
