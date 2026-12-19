@@ -12,9 +12,10 @@ const userSchema=new mongoose.Schema({
         unique:[true,"Account already exists with this email address"],
         required:true,
     },
+    oauthId: { type: String, unique: true, sparse: true },
     password:{
         type:String,
-        required:true,
+        required: function () { return !this.oauthId },
 
     }
 });

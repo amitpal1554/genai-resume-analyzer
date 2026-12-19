@@ -83,7 +83,7 @@ async function loginUserController(req,res){
     const {email,password}=req.body;
 
     const user=await userModel.findOne({email}) 
-    if(!user){
+    if(!user?.password || typeof password !== "string"){
         return res.status(400).json({
             message:"Invalid email or password"
         })
@@ -158,6 +158,7 @@ async function getMeController(req,res){
 
 
 module.exports={
+    tokenCookieOptions,
     registerUserController,
     loginUserController,
     logoutUserController,

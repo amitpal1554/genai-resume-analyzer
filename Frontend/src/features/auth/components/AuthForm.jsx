@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, LogIn, Mail, UserRound, UserRoundPlus } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { FcGoogle } from 'react-icons/fc';
+import { googleLoginUrl } from '../services/auth.api.js';
 import { useAuth } from '../hooks/useAuth.js';
 import '../auth.form.scss';
 
@@ -29,7 +31,17 @@ export default function AuthForm({ mode }) {
   const navigate = useNavigate();
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [query] = useSearchParams();
+  const oauthErrors = {
+    setup: 'This sign-in option is not configured yet. Please use email.',
+    expired: 'Your sign-in session expired. Please try again.',
+    cancelled: 'Sign-in cancelled. You can try again.',
+    email: 'Please verify your primary email with this provider first.',
+    existing: 'This email already has an account. Use your original sign-in method.',
+    failed: 'Could not complete sign-in. Please try again.',
+  };
+  const reason = query.get('oauth');
+  const [errorMessage, setErrorMessage] = useState(Object.hasOwn(oauthErrors, reason) ? oauthErrors[reason] : '');
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -69,6 +81,7 @@ export default function AuthForm({ mode }) {
           <h2 id="auth-heading">{isRegister ? 'Create your account' : 'Welcome back'}</h2>
           <p>{isRegister ? 'Set up your workspace to analyze your resume and practice interviews.' : 'Sign in to continue to your career workspace.'}</p>
         </div>
+        {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
         <form onSubmit={handleSubmit} aria-busy={pending}>
           {isRegister && (
             <div className="input-group">
@@ -110,12 +123,17 @@ export default function AuthForm({ mode }) {
               </button>
             </div>
           </div>
-          {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
           <button className="landing-button auth-submit" type="submit" disabled={pending || loading}>
             {pending ? pendingLabel : action}
             <ArrowRight size={18} aria-hidden="true" />
           </button>
         </form>
+        <div className="auth-divider">or</div>
+        <div className="social-login">
+          <a href={googleLoginUrl}>
+            <FcGoogle size={21} aria-hidden="true" /> Continue with Google
+          </a>
+        </div>
         <span className="auth-status" role="status">
           {pending ? pendingLabel : loading ? 'Checking your session…' : ''}
         </span>

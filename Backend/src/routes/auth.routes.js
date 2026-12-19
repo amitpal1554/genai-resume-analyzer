@@ -4,6 +4,7 @@ const authController=require("../controllers/auth.controller")
 const authMiddleware=require("../middleware/auth.middleware")
 
 const authRouter=Router();
+authRouter.use('/oauth', require('./oauth.routes'));
 
 /**
  * @route POST /api/auth/register

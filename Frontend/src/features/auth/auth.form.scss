@@ -1,4 +1,32 @@
 .auth-card {
+  .social-login {
+    display: grid;
+
+    a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      min-height: 48px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.94rem;
+      font-weight: 650;
+      &:hover, &:focus-visible { background: var(--accent-bg); border-color: var(--accent); }
+    }
+  }
+
+  .auth-divider {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    margin: 1.15rem 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    &::before, &::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  }
   display: grid;
   align-items: center;
   min-width: 0;

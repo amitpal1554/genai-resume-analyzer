@@ -7,6 +7,8 @@ const api = axios.create({
   timeout: 3000,
 });
 
+export const googleLoginUrl = api.getUri({ url: '/api/auth/oauth/google' });
+
 export async function register({ username, email, password }) {
   const response = await api.post("/api/auth/register", { username, email, password });
   return response.data;
