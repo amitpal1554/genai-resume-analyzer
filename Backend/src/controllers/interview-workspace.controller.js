@@ -30,15 +30,16 @@ const sessionSchema = z.object({
     nextStep: text(400),
   }).optional(),
 });
-const ollamaSchema = z.object({
-  prompt: text(11000),
-  maxTokens: z.number().int().min(32).max(850),
-  json: z.boolean().optional(),
-});
-
-function localAiEnabled() {
-  return process.env.ENABLE_LOCAL_AI === '1' || process.env.BIND_HOST === '127.0.0.1';
-}
+const gemini = require('../services/workspace-ai');
+const turns = z.array(z.object({question: text(350), answer: text(1600)})).max(5);
+const aiRequest = z.discriminatedUnion('task', [
+  z.object({task: z.enum(['questions', 'plan']), reportId: z.string().regex(/^[a-f0-9]{24}$/i)}),
+  z.object({task: z.literal('question'), turns: turns.max(4), candidate: z.object({
+    role: text(160), resume: text(30000), jobDescription: z.string().max(5000).nullish(),
+    selfDescription: z.string().max(6000).nullish(),
+  })}),
+  z.object({task: z.literal('feedback'), role: text(160), turns: turns.min(1)}),
+]);
 
 async function readResume(req, res) {
   if (!req.file) {
@@ -48,9 +49,16 @@ async function readResume(req, res) {
   try {
     const content = await extractResumeText(req.file);
     if (content.length >= 15) return content.slice(0, 30000);
-    res.status(422).json({ message: 'No readable text was found. Upload a text-based resume PDF.' });
-  } catch {
-    res.status(422).json({ message: 'This PDF could not be read. Try another file.' });
+    res.status(422).json({ message: 'Too little text found. For a scanned resume, use OCR and upload a PDF with selectable text.' });
+  } catch (error) {
+    if (error.name === 'PasswordException') {
+      res.status(422).json({ message: 'This PDF is password-protected. Upload an unlocked copy.' });
+    } else if (error.name === 'InvalidPDFException' || error.name === 'FormatError') {
+      res.status(422).json({ message: 'Invalid or damaged PDF. Export your resume as a new PDF and upload it again.' });
+    } else {
+      console.error('Resume extraction failed', error.name, error.code, /worker/i.test(error.message) ? 'worker' : 'parser');
+      res.status(500).json({ message: 'The PDF reader failed. Please retry or export a fresh PDF.' });
+    }
   }
   return null;
 }
@@ -94,36 +102,41 @@ async function saveReportSection(req, res) {
   return res.json({ interviewReport });
 }
 
-async function askLocalModel(req, res) {
-  if (!localAiEnabled()) return res.sendStatus(404);
-  const input = ollamaSchema.safeParse(req.body);
-  if (!input.success) return res.status(400).json({ message: 'Invalid local AI request.' });
-  const { prompt, maxTokens, json } = input.data;
+async function askGemini(req, res) {
+  const input = aiRequest.safeParse(req.body);
+  if (!input.success) return res.status(400).json({message: 'Check the interview details and try again.'});
+  if (!process.env.GOOGLE_GENAI_API_KEY) return res.status(503).json({message: 'Gemini is not configured.'});
+  const data = input.data;
   const controller = new AbortController();
   const cancel = () => controller.abort();
   res.once('close', cancel);
+  const options = {
+    signal: AbortSignal.any([controller.signal, AbortSignal.timeout(42000)]),
+    language: req.body.language === 'hi-IN' ? 'Hindi in Devanagari script' : 'English',
+  };
   try {
-    const response = await fetch('http://127.0.0.1:11434/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]),
-      body: JSON.stringify({
-        model: process.env.OLLAMA_INTERVIEW_MODEL || 'qwen3:1.7b',
-        messages: [{ role: 'user', content: prompt }], stream: false, think: false,
-        format: json ? 'json' : undefined,
-        options: { num_ctx: 4096, num_predict: maxTokens, temperature: 0.35 },
-      }),
-    });
-    if (!response.ok) return res.status(503).json({ message: 'Start Ollama and check that qwen3:1.7b is installed.' });
-    const result = await response.json();
-    if (!result.message?.content?.trim()) return res.status(502).json({ message: 'The local model returned no answer. Try again.' });
-    return res.json({ text: result.message.content });
+    let result;
+    if (data.task === 'question') {
+      result = await gemini.nextInterviewQuestion(data.candidate, data.turns, options);
+    } else if (data.task === 'feedback') {
+      result = await gemini.interviewFeedback(data.role, data.turns, options);
+    } else {
+      const report = await Report.findOne({_id: data.reportId, user: req.user.id}).lean();
+      if (!report) return res.sendStatus(404);
+      if (data.task === 'questions' && (report.technicalQuestions?.length || report.behavioralQuestions?.length)) {
+        result = {technicalQuestions: report.technicalQuestions, behavioralQuestions: report.behavioralQuestions};
+      } else if (data.task === 'plan' && report.preparationPlan?.length) {
+        result = {preparationPlan: report.preparationPlan};
+      } else {
+        result = await gemini.generateReportSection(report, data.task, options);
+      }
+    }
+    return res.json({result});
   } catch (error) {
     if (controller.signal.aborted) return;
-    const timedOut = error.name === 'TimeoutError';
-    return res.status(timedOut ? 504 : 503).json({
-      message: timedOut ? 'Ollama took too long. Try again.' : 'Could not reach Ollama. Start it and try again.',
-    });
+    if (error.status === 429) return res.status(429).json({message: 'Gemini usage limit reached. Try again later or use guided practice.'});
+    console.error('Gemini request failed', data.task, error.status || error.name);
+    return res.status(503).json({message: 'Gemini could not finish this request. Try again or use guided practice.'});
   } finally {
     res.off('close', cancel);
   }
@@ -149,4 +162,4 @@ async function saveSession(req, res) {
   return res.json({ session });
 }
 
-module.exports = { parseResume, startAnalysis, saveReportSection, askLocalModel, listSessions, saveSession };
+module.exports = { parseResume, startAnalysis, saveReportSection, askGemini, listSessions, saveSession };

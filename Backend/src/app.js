@@ -10,7 +10,7 @@ const app=express();
 //     origin:"http://localhost:5173",
 //     credentials:true
 // }))
-app.use(cors({
+if (!process.env.VERCEL) app.use(cors({
     origin: [
         "http://localhost:5173",
         "https://genai-resume-analyzer-1-x5nl.onrender.com",

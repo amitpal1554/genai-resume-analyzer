@@ -119,12 +119,40 @@ function PreparationPlan({ plan }) {
   );
 }
 
+function StarterPractice({ source, section }) {
+  const job = source.jobDescription || '';
+  const skills = job.match(/\b(?:TypeScript|JavaScript|React|Angular|Vue|CSS|HTML|Python|SQL|Java|Figma|AWS|Docker|Node\.js|Excel|Git|UI|UX)\b/gi) || [];
+  const gap = source.skillGaps?.[0]?.skill;
+  const skill = gap || skills[0] || 'a key skill from the job description';
+  const example = skills.find(item => item.toLowerCase() !== skill.toLowerCase()) || 'a recent project';
+  const questions = [
+    { prompt: 'How would you demonstrate ' + skill + ' in a small work sample?',
+      intention: 'Define a realistic task, one constraint and a way to verify the result.' },
+    { prompt: 'What trade-off did you face when working with ' + example + '?',
+      intention: 'Compare two options and explain what made one a better fit.' },
+    { prompt: 'How did feedback change your approach on a project?',
+      intention: 'Describe the initial decision, the feedback and one observable improvement.' },
+  ];
+  const plan = [
+    { focus: 'Map your experience', task: 'Pick two requirements from the posting. Write one example from your resume for each.' },
+    { focus: 'Practice ' + skill, task: 'Build a short demonstration. Test one edge case and record what you learned.' },
+    { focus: 'Rehearse aloud', task: 'Explain a decision involving ' + example + ' in 90 seconds. Record it and check whether the outcome is clear.' },
+  ];
+  return section === 'questions'
+    ? <Questions categories={[{ label: 'Starter practice', questions }]} />
+    : <><h3>Starter plan</h3><PreparationPlan plan={plan.map(({ focus, task }, i) => ({
+      day: i + 1, focus, tasks: [task], resources: [],
+    }))} /></>;
+}
+
 function OnDemandSection({ reportId, source, section, onReportChange }) {
   const [attempt, setAttempt] = useState(0);
+  const [paused, setPaused] = useState(true);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (paused) return;
     const controller = new AbortController();
     const { signal } = controller;
 
@@ -153,14 +181,25 @@ function OnDemandSection({ reportId, source, section, onReportChange }) {
       clearTimeout(start);
       controller.abort();
     };
-  }, [attempt, reportId, section, source, onReportChange]);
+  }, [attempt, reportId, section, source, onReportChange, paused]);
 
-  return error ? (
+  return <>
+    {error ? (
     <div className="mock-actions">
       <p className="mock-error" role="alert">{error}</p>
       <button className="report-action" type="button" onClick={() => setAttempt((value) => value + 1)}>Retry</button>
     </div>
-  ) : <p role="status">{status}</p>;
+    ) : (
+      <div className="mock-actions">
+        {!paused && <p role="status">{status}</p>}
+        <button className="report-action" type="button" onClick={() => setPaused(value => !value)}>
+          {paused ? 'Generate with Gemini' : 'Stop AI generation'}
+        </button>
+      </div>
+    )}
+    <p>Starter practice uses job keywords. Generating with Gemini sends resume excerpts and job details to Google.</p>
+    <StarterPractice source={source} section={section} />
+  </>;
 }
 
 function ReportSections({ report, interviewId, source, onReportChange }) {

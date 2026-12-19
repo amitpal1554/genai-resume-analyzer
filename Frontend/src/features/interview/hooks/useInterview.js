@@ -115,14 +115,16 @@
 
 import { useContext } from "react";
 import {
-  getAllInterviewReports,
   genrateInterviewReport,
   generateResumePdf
 } from "../services/interview.api";
 
 import { InterviewContext } from "../interview.context";
+import { useQueryClient } from '@tanstack/react-query';
+import { reportQuery, reportsQuery } from '../services/queries';
 
 export const useInterview = () => {
+  const client = useQueryClient();
   const context = useContext(InterviewContext);
 
   if (!context) {
@@ -149,6 +151,10 @@ export const useInterview = () => {
     try {
       const { interviewReport } = await genrateInterviewReport({ jobDescription, selfDescription, resumeFile });
       if (!interviewReport?._id) throw new Error("Analysis response did not contain a report ID.");
+      client.setQueryData(reportQuery(interviewReport._id).queryKey, interviewReport);
+      await client.cancelQueries({ queryKey: reportsQuery.queryKey });
+      client.setQueryData(reportsQuery.queryKey, previous => previous && [interviewReport, ...previous]);
+      client.invalidateQueries({ queryKey: reportsQuery.queryKey });
       return interviewReport;
     } finally {
       generationLock.current = false;
@@ -161,7 +167,7 @@ export const useInterview = () => {
     setLoading(true);
     let response = null;
     try {
-      response = await getAllInterviewReports();
+      response = { interviewReports: await client.fetchQuery(reportsQuery) };
       setReports(response.interviewReports);
     } catch (error) {
       console.log(error);

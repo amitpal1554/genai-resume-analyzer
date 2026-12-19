@@ -1,22 +1,21 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, MessageSquareText } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, ArrowRight, AudioLines, Video } from 'lucide-react';
+import { practicePrompts } from '../data/landingData';
 
 export default function MockInterviewSection() {
+  const [index, setIndex] = useState(0);
   return (
-    <section className="mock-interview-section container" aria-labelledby="practice-heading">
-      <div className="mock-interview-inner">
-        <div className="mock-copy">
-          <p className="section-label">Interview practice</p>
-          <h2 id="practice-heading">Practice saying it out loud.</h2>
-          <p>Answer technical and behavioral questions based on your target role, then get feedback on where to be more specific.</p>
-          <Link className="landing-text-link" to="/register">
-            Try interview practice <ArrowUpRight size={17} aria-hidden="true" />
-          </Link>
-        </div>
-        <div className="mock-example">
-          <div><MessageSquareText size={19} aria-hidden="true" /> Sample interview question</div>
-          <p>Tell me about a project where you had to balance speed and quality. How did you make that trade-off?</p>
-        </div>
+    <section id="practice" className="feature-card public-practice" aria-labelledby="practice-heading">
+      <header><Video size={19} /> Mock interview <span>Sample {index+1} / 5</span></header>
+      <div className="practice-wave" aria-hidden="true">
+        <AudioLines size={22} />
+        {Array.from({length:48}, (_, i) => <i key={i} style={{height: 5 + Math.abs(Math.sin(i * .42) * Math.cos(i * 2.71)) * 30}} />)}
+      </div>
+      <h3 id="practice-heading" aria-live="polite">{practicePrompts[index]}</h3>
+      <div className="practice-links">
+        <button type="button" onClick={() => setIndex((index+1) % practicePrompts.length)}>Next question <ArrowRight size={16} /></button>
+        <Link to="/register">Try video practice <ArrowUpRight size={16} /></Link>
       </div>
     </section>
   );

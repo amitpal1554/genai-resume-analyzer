@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '' : 'https://genai-resume-analyzer-nnv2.onrender.com'),
+  baseURL: import.meta.env.VITE_API_URL || '',
   withCredentials: true,
   timeout: 20000,
 });
@@ -16,7 +16,7 @@ export async function genrateInterviewReport({ jobDescription, selfDescription, 
   const data = resumeForm(resumeFile);
   data.append('jobDescription', jobDescription);
   data.append('selfDescription', selfDescription);
-  return (await api.post('/api/interview/', data)).data;
+  return (await api.post('/api/interview', data)).data;
 }
 
 export async function getInterviewReportById(interviewId, { signal } = {}) {
@@ -24,7 +24,11 @@ export async function getInterviewReportById(interviewId, { signal } = {}) {
 }
 
 export async function getAllInterviewReports() {
-  return (await api.get('/api/interview/')).data;
+  const { data } = await api.get('/api/interview');
+  if (!Array.isArray(data?.interviewReports)) {
+    throw new Error('Invalid interview reports response');
+  }
+  return data;
 }
 
 export async function generateResumePdf({ interviewReportId }) {
@@ -35,8 +39,8 @@ export async function parseMockResume(resumeFile, signal) {
   return (await api.post('/api/interview/parse-resume', resumeForm(resumeFile), { signal })).data;
 }
 
-export async function runLocalAi(input, signal) {
-  return (await api.post('/api/interview/local-ai', input, { signal, timeout: 50000 })).data.text;
+export async function requestAi(input, signal) {
+  return (await api.post('/api/interview/gemini', input, { signal, timeout: 55000 })).data.result;
 }
 
 export async function saveReportSection(reportId, section, details, signal) {

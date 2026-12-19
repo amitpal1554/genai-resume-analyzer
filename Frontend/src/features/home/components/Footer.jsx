@@ -10,11 +10,12 @@ export default function Footer() {
           <span className="brand-copy"><strong>GenAI</strong><small>Resume Analyzer</small></span>
         </Link>
         <nav className="footer-links" aria-label="Footer navigation">
-          <Link to="/#features">Features</Link>
-          <Link to="/#how-it-works">How it works</Link>
-          <Link to="/#about">About</Link>
+          <Link to="#about">Sample report</Link>
+          <Link to="#practice">Interview</Link>
+          <Link to="#how-it-works">How it works</Link>
+          <Link to="/login">Sign in</Link>
         </nav>
-        <a className="footer-top" href="#home">Back to top <ArrowUp size={16} aria-hidden="true" /></a>
+        <Link className="footer-top" to="#home">Back to top <ArrowUp size={16} aria-hidden="true" /></Link>
       </div>
       <div className="container footer-bottom">&copy; 2026 GenAI Resume Analyzer</div>
     </footer>

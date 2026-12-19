@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Eye, EyeOff, LockKeyhole, LogIn, Mail, UserRound, UserRoundPlus } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
 import { googleLoginUrl } from '../services/auth.api.js';
@@ -61,6 +61,10 @@ export default function AuthForm({ mode }) {
       }
       navigate('/dashboard');
     } catch (error) {
+      if (isRegister && ['ECONNABORTED', 'ETIMEDOUT'].includes(error.code)) {
+        setErrorMessage('Registration took too long. Try signing in first to check whether your account was created.');
+        return;
+      }
       setErrorMessage(getErrorMessage(
         error,
         isRegister ? 'Could not create your account. Please try again.' : 'Could not log in. Please try again.',
@@ -77,9 +81,8 @@ export default function AuthForm({ mode }) {
     <section className="auth-card" aria-labelledby="auth-heading">
       <div className="auth-card-inner">
         <div className="auth-intro">
-          <span className="auth-mark">{isRegister ? <UserRoundPlus size={22} aria-hidden="true" /> : <LogIn size={22} aria-hidden="true" />}</span>
           <h2 id="auth-heading">{isRegister ? 'Create your account' : 'Welcome back'}</h2>
-          <p>{isRegister ? 'Set up your workspace to analyze your resume and practice interviews.' : 'Sign in to continue to your career workspace.'}</p>
+          <p>{isRegister ? 'Save your reports and practice for interviews.' : 'Sign in to your career workspace.'}</p>
         </div>
         {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
         <form onSubmit={handleSubmit} aria-busy={pending}>

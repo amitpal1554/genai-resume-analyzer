@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { PanelPreview } from '../../dashboard/components/WorkspacePreview';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, FileText } from 'lucide-react';
-import { getInterviewReportById } from '../services/interview.api.js';
+import { reportQuery } from '../services/queries';
 import { normalizeReport } from '../report-data.js';
 import { dashboardReportPath } from '../workspace-links.js';
 import Interview from './interview.jsx';
@@ -14,31 +16,16 @@ export function LegacyReportRedirect({ practice = false }) {
 }
 
 export default function InterviewReportLayout({ interviewId, practice }) {
-  const [source, setSource] = useState(null);
+  const client = useQueryClient();
+  const { data: source, error: failure, refetch } = useQuery(reportQuery(interviewId));
+  const setSource = useCallback(updated => {
+    client.setQueryData(reportQuery(interviewId).queryKey, updated);
+  }, [client, interviewId]);
   const report = source ? normalizeReport(source) : null;
-  const [error, setError] = useState('');
-  const [request, setRequest] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function load() {
-      try {
-        const { interviewReport } = await getInterviewReportById(interviewId, { signal: controller.signal });
-        if (controller.signal.aborted) return;
-        if (!interviewReport) throw new Error('Missing report');
-        setSource(interviewReport);
-      } catch (failure) {
-        if (controller.signal.aborted) return;
-        setError(failure.response?.status === 404
-          ? 'This report could not be found.'
-          : 'Could not load this report. Please try again.');
-      }
-    }
-
-    load();
-    return () => controller.abort();
-  }, [interviewId, request]);
+  const error = failure?.response?.status === 404
+    ? 'This report could not be found.'
+    : 'Could not load this report. Please try again.';
+  if (!source && !failure) return <div className="report-page"><PanelPreview /></div>;
 
   return (
     <div className="report-workspace">
@@ -53,16 +40,9 @@ export default function InterviewReportLayout({ interviewId, practice }) {
           </Link>
           <section className="report-card report-state" aria-labelledby="report-state-heading">
             <span className="report-icon"><FileText size={21} aria-hidden="true" /></span>
-            <h1 id="report-state-heading">{error ? 'Report unavailable' : 'Loading report'}</h1>
-            {error ? (
-              <>
-                <p role="alert">{error}</p>
-                <button type="button" className="report-action report-action--primary" onClick={() => {
-                  setError('');
-                  setRequest((current) => current + 1);
-                }}>Try again</button>
-              </>
-            ) : <p role="status">Retrieving your saved analysis…</p>}
+            <h1 id="report-state-heading">Report unavailable</h1>
+            <p role="alert">{error}</p>
+            <button type="button" className="report-action report-action--primary" onClick={() => refetch()}>Try again</button>
           </section>
         </div>
       )}

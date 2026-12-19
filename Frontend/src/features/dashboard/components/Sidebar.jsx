@@ -3,7 +3,7 @@ import { FilePlus2, History, LayoutGrid, LogOut, Mic, Sparkles } from 'lucide-re
 import { useAuth } from '../../auth/hooks/useAuth';
 import '../styles/sidebar.scss';
 
-export default function Sidebar({ view }) {
+export default function Sidebar({ view, pending }) {
   const navigate = useNavigate();
   const { hash } = useLocation();
   const reportsActive = view === 'report' || view === 'practice' || hash === '#dashboard-reports';
@@ -36,7 +36,7 @@ export default function Sidebar({ view }) {
           <Mic size={17} aria-hidden="true" /> AI interview
         </Link>
       </nav>
-      <button className="dash-nav-item dash-signout" onClick={signOut} type="button">
+      <button className="dash-nav-item dash-signout" disabled={pending} onClick={signOut} type="button">
         <LogOut size={17} aria-hidden="true" /> <span>Sign out</span>
       </button>
     </aside>

@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { PanelPreview } from './WorkspacePreview';
 import { ArrowRight, Mic, Target } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { normalizeReport } from '../../interview/report-data';
 import { dashboardReportPath } from '../../interview/workspace-links.js';
-import { getInterviewReportById } from '../../interview/services/interview.api';
+import { reportQuery } from '../../interview/services/queries';
 
 const priorities = {
   high: { label: 'High', order: 0 },
@@ -13,28 +14,13 @@ const priorities = {
 };
 
 function SavedInsights({ reportId }) {
-  const [details, setDetails] = useState(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadReport() {
-      try {
-        const { interviewReport } = await getInterviewReportById(reportId, { signal: controller.signal });
-        if (!interviewReport) throw new Error('Missing report');
-        const { categories, scoreSource, skillGaps } = normalizeReport(interviewReport);
-        const gaps = skillGaps.sort((a, b) => (
-          (priorities[a.severity]?.order ?? 3) - (priorities[b.severity]?.order ?? 3)
-        ));
-        if (!controller.signal.aborted) setDetails({ gaps, keywordOnly: scoreSource === 'keyword', canPractice: categories.length > 0 });
-      } catch {
-        if (!controller.signal.aborted) setDetails({ error: true });
-      }
-    }
-
-    loadReport();
-    return () => controller.abort();
-  }, [reportId]);
+  const { data, isError } = useQuery(reportQuery(reportId));
+  const report = data && normalizeReport(data);
+  const details = report ? {
+    gaps: [...report.skillGaps].sort((a,b) => (priorities[a.severity]?.order ?? 3) - (priorities[b.severity]?.order ?? 3)),
+    keywordOnly: report.scoreSource === 'keyword',
+    canPractice: report.categories.length > 0,
+  } : isError ? { error: true } : null;
 
   const reportPath = dashboardReportPath(reportId);
 
@@ -44,7 +30,7 @@ function SavedInsights({ reportId }) {
         <h2 id="insights-heading"><Target size={20} aria-hidden="true" /> Skill gaps</h2>
         {details?.gaps?.length > 0 && <Link className="dash-link" to={reportPath}>Full report <ArrowRight size={15} aria-hidden="true" /></Link>}
       </header>
-      {!details && <p className="dash-insights-message" role="status">Loading skill gaps…</p>}
+      {!details && <PanelPreview compact />}
       {details?.error && (
         <p className="dash-insights-message">Skill gaps could not be loaded. <Link className="dash-link" to={reportPath}>Open report</Link></p>
       )}

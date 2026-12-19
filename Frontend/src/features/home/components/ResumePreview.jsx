@@ -1,49 +1,19 @@
-import { Link } from 'react-router-dom';
-import { ArrowUpRight, FileText } from 'lucide-react';
+import { Check, FileText, Minus } from 'lucide-react';
+import { SampleControls } from './Hero';
 
-const metrics = [
-  { label: 'Skills', score: 85 },
-  { label: 'Experience', score: 70 },
-  { label: 'Projects', score: 75 },
-];
-
-export default function ResumePreview() {
+export default function ResumePreview({ sample, change }) {
   return (
-    <section id="about" className="resume-preview-section container" aria-labelledby="preview-heading">
-      <div className="preview-copy">
-        <p className="section-label">About the analysis</p>
-        <h2 id="preview-heading">See the fit. Find the gaps.</h2>
-        <p>
-          GenAI compares your resume with the job description you provide. See how your skills
-          and experience line up, then focus your prep on the gaps that matter for that role.
-        </p>
-        <Link className="landing-text-link" to="/register">
-          Analyze your resume <ArrowUpRight size={17} aria-hidden="true" />
-        </Link>
+    <section id="about" className="feature-card role-preview" aria-label="Sample resume report">
+      <header><FileText size={19} /> Sample report <SampleControls change={change} /></header>
+      <div aria-live="polite">
+        <h3>{sample.role}</h3>
+        <p>{sample.score}% keyword match · {sample.found.length} of {sample.found.length + sample.missing.length} role keywords found</p>
+        <div className="skill-strip">
+          {sample.found.map(skill => <span key={skill}><Check size={14} />{skill}</span>)}
+          {sample.missing.map(skill => <span key={skill} className="gap"><Minus size={14} />{skill} missing</span>)}
+        </div>
       </div>
-      <div className="preview-stage">
-        <article className="preview-card" aria-label="Sample resume report">
-          <header className="preview-topbar">
-            <span className="feature-icon"><FileText size={20} aria-hidden="true" /></span>
-            <div><h3>Resume report</h3><p>Sample analysis</p></div>
-          </header>
-          <div className="preview-score">
-            <div className="preview-score-ring" aria-hidden="true"><strong>82<small>%</small></strong></div>
-            <div><h4>ATS match</h4><p>82% match for this example role</p></div>
-          </div>
-          <dl className="metric-bars">
-            {metrics.map(({ label, score }) => (
-              <div className="metric-row" key={label}>
-                <dt>{label}</dt>
-                <dd>
-                  <span className="bar" aria-hidden="true"><i style={{ width: `${score}%` }} /></span>
-                  <span>{score}%</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </article>
-      </div>
+      <p>Only include a missing skill if you can show how you used it.</p>
     </section>
   );
 }

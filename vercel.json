@@ -1,0 +1,17 @@
+{
+  "framework": null,
+  "installCommand": "npm ci --prefix Frontend && PUPPETEER_SKIP_DOWNLOAD=true npm ci --prefix Backend",
+  "buildCommand": "node --test Backend/test/resume-text.test.js && npm run build --prefix Frontend",
+  "outputDirectory": "Frontend/dist",
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60,
+      "includeFiles": "Backend/node_modules/{@sparticuz/chromium/bin,@napi-rs/canvas,@napi-rs/canvas-linux-x64-gnu}/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/interview/", "destination": "/api/index" },
+    { "source": "/api/:path*", "destination": "/api/index" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

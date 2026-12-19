@@ -12,11 +12,11 @@ export default function HowItWorks() {
           <h2 id="steps-heading">From resume to interview.</h2>
         </div>
         <ol className="steps-grid">
-          {steps.map(({ icon, title, description }) => {
+          {steps.map(({ icon, title, description }, index) => {
             const Icon = icons[icon];
             return (
               <li key={title} className="step-card">
-                <span className="step-icon"><Icon size={20} aria-hidden="true" /></span>
+                <div className="step-marker"><span className="step-icon"><Icon size={20} aria-hidden="true" /></span>Step 0{index+1}</div>
                 <h3>{title}</h3>
                 <p>{description}</p>
               </li>

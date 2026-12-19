@@ -1,8 +1,8 @@
 @use 'sass:meta';
 
 .landing-page {
-  --page-bg: #f8f8f2;
-  --surface: #fffffa;
+  --page-bg: #f5f7f1;
+  --surface: #fffffc;
   --surface-subtle: #eef1e8;
   --surface-hover: #e8eee4;
   --text: #18251e;
@@ -21,8 +21,9 @@
   --forest-muted: #c5d7c9;
   --gutter: clamp(16px, 4vw, 48px);
   min-height: 100vh;
+  padding-top: clamp(10px, 1.5vw, 20px);
   color: var(--text);
-  background: var(--page-bg);
+  background: radial-gradient(ellipse 65% 640px at 12% 0, var(--accent-bg), transparent), var(--page-bg);
   font-family: 'Inter', system-ui, sans-serif;
 
   :root[data-theme='dark'] & {
@@ -68,8 +69,6 @@
   }
 
   .section-header h2,
-  .preview-copy h2,
-  .mock-copy h2,
   .cta-box h2 {
     font-size: clamp(2rem, 4.1vw, 3.5rem);
     line-height: 1.07;
@@ -117,12 +116,26 @@
   @include meta.load-css('hero');
   @include meta.load-css('features');
   @include meta.load-css('how-it-works');
-  @include meta.load-css('resume-preview');
-  @include meta.load-css('mock-interview');
   @include meta.load-css('cta');
   @include meta.load-css('footer');
 
+  [id] { scroll-margin-top: 24px; }
+  .landing-button, .social-login a, .feature-card { transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease; }
+  @media (hover:hover) {
+    .landing-button:hover, .social-login a:hover { transform: translateY(-2px); box-shadow: 0 7px 18px #0f392019; }
+    .feature-card:hover { transform: translateY(-3px); box-shadow: 0 12px 34px #0e341815; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .feature-card, .step-card, .cta-box {
+        animation: appear linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 30%;
+      }
+      @keyframes appear { from { opacity: .65; translate: 0 12px; } to { opacity: 1; translate: 0; } }
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition: none !important; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
   }
 }

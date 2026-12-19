@@ -1,6 +1,6 @@
 import {useAuth} from "../hooks/useAuth.js";
 import {Navigate} from "react-router-dom";
-import React from "react";
+import WorkspacePreview from "../../dashboard/components/WorkspacePreview";
 
 const Protected = ({children}) => {
     const {loading,user}=useAuth();
@@ -11,11 +11,11 @@ const Protected = ({children}) => {
 
 
     if (loading) {
-        return (<main><h1><div>Loading.......</div></h1></main>);
+        return <WorkspacePreview />;
       }
 
     if(!user){ 
-        return <Navigate to="/login" />;
+        return <Navigate to="/login" replace />;
     }
 
     return children;

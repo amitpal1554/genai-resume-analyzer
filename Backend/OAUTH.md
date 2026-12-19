@@ -14,6 +14,10 @@ GOOGLE_CLIENT_SECRET=
 
 3. Restart the backend and try Google with a verified email. First login creates an account. Existing accounts must use their original method. Check dashboard, refresh, logout and sign in again.
 
-## Render
+## Vercel
 
-Use production credentials and HTTPS URLs without trailing slashes. Set FRONTEND_ORIGIN to the frontend URL. Set OAUTH_ORIGIN to the public API origin used by the browser (VITE_API_URL) and replace localhost origins in the Google callback accordingly. Prefer a same-origin /api proxy or same-site custom domains to avoid third-party cookie blocking. With a same-origin proxy set both origins and VITE_API_URL to the frontend origin and forward /api before the SPA fallback.
+Deploy the repository root as one project with the Other preset. Leave VITE_API_URL unset. The root vercel.json builds Frontend/dist and routes /api to Express.
+
+Configure MONGO_URI, JWT_SECRET, GOOGLE_GENAI_API_KEY, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the production environment. Never upload Backend/.env. Allow the deployment's outbound connection in Atlas.
+
+Register https://YOUR-PRODUCTION-DOMAIN/api/auth/oauth/google/callback in Google Cloud. The server defaults to VERCEL_PROJECT_PRODUCTION_URL. For a custom domain, set FRONTEND_ORIGIN and OAUTH_ORIGIN to the same HTTPS origin without a trailing slash, then redeploy.

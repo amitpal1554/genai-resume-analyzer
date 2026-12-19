@@ -29,7 +29,8 @@ async function identity(token) {
 
 router.param('provider', (req, res, next, provider) => {
     if (!Object.hasOwn(providers, provider)) return res.sendStatus(404);
-    const frontend = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
+    const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    const frontend = process.env.FRONTEND_ORIGIN || (domain ? 'https://' + domain : 'http://localhost:5173');
     const origin = process.env.OAUTH_ORIGIN || frontend;
     const prefix = provider.toUpperCase();
     const client_id = process.env[prefix + '_CLIENT_ID'];
@@ -52,7 +53,8 @@ router.get('/:provider', (req, res) => {
     const { provider, params, cookie } = res.locals;
     const state = random();
     const verifier = random();
-    res.cookie('oauth_flow', { state, verifier }, { ...cookie, maxAge: 600000 });
+    // Vercel may parse cookies before Express, leaving JSON cookies as strings.
+    res.cookie('oauth_flow', state + '.' + verifier, { ...cookie, maxAge: 600000 });
     const query = new URLSearchParams({
         ...params, state, scope: provider.scope, response_type: 'code',
         code_challenge_method: 'S256',
@@ -63,16 +65,18 @@ router.get('/:provider', (req, res) => {
 
 router.get('/:provider/callback', async (req, res) => {
     const { frontend, provider, secret, params, cookie, fail } = res.locals;
-    const flow = req.cookies.oauth_flow;
+    const flow = req.cookies?.oauth_flow;
+    if (typeof flow !== 'string' || !/^[\w-]{43}\.[\w-]{43}$/.test(flow)) return fail('expired');
+    const [state, verifier] = flow.split('.');
+    if (state !== req.query.state) return fail('expired');
     res.clearCookie('oauth_flow', cookie);
-    if (!flow?.state || flow.state !== req.query.state) return fail('expired');
     if (typeof req.query.code !== 'string') return fail('cancelled');
     try {
         const result = await request(provider.token, {
             method: 'POST',
             body: new URLSearchParams({
                 ...params, client_secret: secret, code: req.query.code,
-                grant_type: 'authorization_code', code_verifier: flow.verifier
+                grant_type: 'authorization_code', code_verifier: verifier
             })
         });
         if (!result.access_token) return fail('failed');

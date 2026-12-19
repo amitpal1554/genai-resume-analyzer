@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, FileText } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { normalizeReport } from '../../interview/report-data';
-import { getAllInterviewReports } from '../../interview/services/interview.api';
+import { reportsQuery } from '../../interview/services/queries';
+import { PanelPreview } from '../components/WorkspacePreview';
 import DashboardLayout from '../components/DashboardLayout';
 import MockInterview from '../../interview/pages/MockInterview.jsx';
 import InterviewHome from '../../interview/pages/Home.jsx';
@@ -78,31 +80,14 @@ export default function Dashboard() {
     ? requestedView
     : 'overview';
   const name = user?.username?.trim() || user?.name?.trim();
-  const [result, setResult] = useState(null);
-  const [request, setRequest] = useState(0);
-
-  useEffect(() => {
-    if (view !== 'overview') return;
-
-    let active = true;
-
-    async function loadReports() {
-      try {
-        const { interviewReports } = await getAllInterviewReports();
-        if (!Array.isArray(interviewReports)) throw new Error('Missing reports');
-        const reports = interviewReports.filter((report) => report?._id).map((report) => {
-          const { title, score } = normalizeReport(report);
-          return { _id: report._id, createdAt: report.createdAt, title, score };
-        });
-        if (active) setResult({ reports });
-      } catch {
-        if (active) setResult({ error: true });
-      }
-    }
-
-    loadReports();
-    return () => { active = false; };
-  }, [request, view]);
+  const { data, isError, refetch } = useQuery({
+    ...reportsQuery, enabled: view === 'overview',
+    select: reports => reports.filter(report => report?._id).map(report => {
+      const { title, score } = normalizeReport(report);
+      return { _id: report._id, createdAt: report.createdAt, title, score };
+    }),
+  });
+  const result = data ? { reports: data } : isError ? { error: true } : null;
 
   const latest = result?.reports?.[0];
 
@@ -121,15 +106,12 @@ export default function Dashboard() {
         <>
           <DashboardIntro name={name} showNewAnalysis={Boolean(latest || result?.error)} />
           <div className="dashboard-content">
-            {!result && <p className="dash-panel dash-state" id="dashboard-reports" role="status">Loading your dashboard…</p>}
+            {!result && <PanelPreview />}
             {result?.error && (
               <section className="dash-panel dash-state" id="dashboard-reports" aria-labelledby="reports-error">
                 <h2 id="reports-error">Reports unavailable</h2>
                 <p role="alert">We couldn’t load your saved reports.</p>
-                <button className="dash-button dash-button--secondary" type="button" onClick={() => {
-                  setResult(null);
-                  setRequest((attempt) => attempt + 1);
-                }}>Try again</button>
+                <button className="dash-button dash-button--secondary" type="button" onClick={() => refetch()}>Try again</button>
               </section>
             )}
             {result?.reports && (

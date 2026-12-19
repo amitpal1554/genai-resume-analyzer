@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ThemeToggle } from '../../../theme/ThemeProvider.jsx';
 import '../styles/header.scss';
 
-export default function DashboardHeader({ name, view }) {
+export default function DashboardHeader({ name, view, pending }) {
   const labels = { overview: 'Overview', analysis: 'New analysis', report: 'Resume report', practice: 'Interview practice', mock: 'AI Mock Interview' };
   const initials = name?.split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase() || 'U';
 
@@ -11,12 +11,12 @@ export default function DashboardHeader({ name, view }) {
     <header className="dashboard-header dash-topbar">
       <div className="dash-breadcrumb">
         Workspace <ChevronRight size={14} aria-hidden="true" />
-        <strong>{labels[view]}</strong>
+        <strong>{labels[view] || labels.overview}</strong>
       </div>
       <div className="dash-header-actions">
         <ThemeToggle />
         <div className="dash-account">
-          <span className="dash-avatar" aria-hidden="true">{initials}</span>
+          <span className="dash-avatar" aria-hidden="true">{pending ? '' : initials}</span>
           {name && <span className="dash-account-name">{name}</span>}
         </div>
       </div>

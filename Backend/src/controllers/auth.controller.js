@@ -8,7 +8,7 @@ function tokenCookieOptions(req) {
     return {
         httpOnly: true,
         secure: !localRequest,
-        sameSite: localRequest ? "lax" : "none"
+        sameSite: localRequest || process.env.VERCEL ? "lax" : "none"
     };
 }
 

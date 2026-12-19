@@ -6,6 +6,11 @@ const jwt = require('jsonwebtoken');
 
 test('OAuth routes with simulated providers and database', async t => {
     const app = express();
+    // Simulate Vercel supplying string cookies before cookie-parser runs.
+    app.use((req, res, next) => {
+        if (req.headers.cookie) req.cookies = { oauth_flow: decodeURIComponent(req.headers.cookie.split('=')[1]) };
+        next();
+    });
     app.use(require('cookie-parser')());
     app.use('/api/auth/oauth', require('../src/routes/oauth.routes'));
     const server = app.listen(0, '127.0.0.1');
@@ -44,6 +49,8 @@ test('OAuth routes with simulated providers and database', async t => {
     const callback = path + '/callback?code=test&state=' + params.get('state');
     const location = response => response.headers.get('location');
     assert.match(location(await get(callback)), /oauth=expired/);
+    assert.match(location(await get(callback + 'wrong', cookie)), /oauth=expired/);
+    assert.match(location(await get(callback.replace('code=test', 'error=access_denied'), cookie)), /oauth=cancelled/);
     verified = false;
     assert.match(location(await get(callback, cookie)), /oauth=email/);
     verified = true;

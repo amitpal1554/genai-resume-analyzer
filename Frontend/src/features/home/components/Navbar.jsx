@@ -1,23 +1,29 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight, Menu, Sparkles, X } from 'lucide-react';
 import { ThemeToggle } from '../../../theme/ThemeProvider.jsx';
 import '../styles/navbar.scss';
 
 const navItems = [
-  { label: 'Features', to: '/#features' },
-  { label: 'How it works', to: '/#how-it-works' },
-  { label: 'About', to: '/#about' },
+  { label: 'Sample report', to: '#features' },
+  { label: 'Interview', to: '#practice' },
+  { label: 'How it works', to: '#how-it-works' },
 ];
 
 export default function Navbar() {
   const { pathname, hash } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const toggle = useRef(null);
   const isRegister = pathname === '/register';
 
   return (
     <header className="landing-navbar">
-      <nav className="landing-nav container" aria-label="Main navigation">
+      <nav className="landing-nav container" aria-label="Main navigation" onKeyDown={event => {
+        if (event.key === 'Escape' && mobileMenuOpen) {
+          setMobileMenuOpen(false);
+          toggle.current?.focus();
+        }
+      }}>
         <Link className="brand" to="/" onClick={() => setMobileMenuOpen(false)}>
           <span className="brand-mark"><Sparkles size={19} aria-hidden="true" /></span>
           <span className="brand-copy"><strong>GenAI</strong><small>Resume Analyzer</small></span>
@@ -27,7 +33,7 @@ export default function Navbar() {
             <Link
               key={to}
               to={to}
-              aria-current={pathname + hash === to ? 'location' : undefined}
+              aria-current={hash === to ? 'location' : undefined}
               onClick={() => setMobileMenuOpen(false)}
             >
               {label}
@@ -46,6 +52,7 @@ export default function Navbar() {
           <button
             type="button"
             className="mobile-menu-toggle"
+            ref={toggle}
             onClick={() => setMobileMenuOpen((open) => !open)}
             aria-label={mobileMenuOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={mobileMenuOpen}
