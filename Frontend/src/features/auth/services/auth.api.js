@@ -9,6 +9,19 @@ const api = axios.create({
 });
 
 export const googleLoginUrl = api.getUri({ url: '/api/auth/oauth/google' });
+export const googleRecoveryUrl = api.getUri({ url: '/api/auth/oauth/google', params: { recover: 'password' } });
+
+export async function recoveryOptions() {
+  return (await api.get('/api/auth/password-recovery-options')).data;
+}
+
+export async function forgotPassword(email) {
+  return (await api.post('/api/auth/forgot-password', { email })).data;
+}
+
+export async function resetPassword(token, password) {
+  return (await api.post('/api/auth/reset-password', { token, password })).data;
+}
 
 export async function register({ username, email, password }) {
   const response = await api.post("/api/auth/register", { username, email, password });

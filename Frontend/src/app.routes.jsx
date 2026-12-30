@@ -1,6 +1,7 @@
 import { createBrowserRouter, Outlet } from "react-router-dom";
 import Login from "./features/auth/page/Login";
 import Register from "./features/auth/page/Register";
+import { ForgotPassword, ResetPassword } from "./features/auth/page/PasswordRecovery";
 import Protected from "./features/auth/components/protected";
 import Dashboard from "./features/dashboard/pages/Dashboard";
 import LandingHome from "./features/home/pages/Home";
@@ -14,6 +15,8 @@ export const router = createBrowserRouter([
             { index: true, element: <Login /> },
             { path: "/login", element: <Login /> },
             { path: "/register", element: <Register /> },
+            { path: "/forgot-password", element: <ForgotPassword /> },
+            { path: "/reset-password", element: <ResetPassword /> },
         ],
     },
     {

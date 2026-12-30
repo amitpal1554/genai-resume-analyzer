@@ -56,6 +56,21 @@
   form, .input-group { display: grid; }
   form { gap: 1rem; }
   .input-group { gap: 0.45rem; }
+  .auth-label-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+  }
+  .auth-label-row a, .auth-retry {
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: none;
+    &:hover, &:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+  }
+  .auth-retry { background: none; border: 0; cursor: pointer; font-size: 0.9rem; }
   label { color: var(--text); font-weight: 700; font-size: 0.84rem; }
 
   .auth-field {

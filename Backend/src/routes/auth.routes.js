@@ -5,6 +5,7 @@ const authMiddleware=require("../middleware/auth.middleware")
 
 const authRouter=Router();
 authRouter.use('/oauth', require('./oauth.routes'));
+authRouter.use(require('./password-reset.routes'));
 
 /**
  * @route POST /api/auth/register

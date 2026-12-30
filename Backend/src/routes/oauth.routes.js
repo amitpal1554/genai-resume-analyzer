@@ -3,6 +3,7 @@ const { randomBytes, createHash } = require('node:crypto');
 const jwt = require('jsonwebtoken');
 const User = require('../models/user.model');
 const { tokenCookieOptions } = require('../controllers/auth.controller');
+const { createResetLink } = require('../services/password-reset');
 
 const providers = {
     google: {
@@ -24,7 +25,7 @@ async function request(url, options) {
 async function identity(token) {
     const options = { headers: { Authorization: 'Bearer ' + token } };
     const profile = await request('https://openidconnect.googleapis.com/v1/userinfo', options);
-    return { id: profile.sub, email: profile.email_verified === true && profile.email };
+    return { id: profile.sub, email: profile.email_verified === true && profile.email, hostedDomain: profile.hd };
 }
 
 router.param('provider', (req, res, next, provider) => {
@@ -51,7 +52,7 @@ const random = () => randomBytes(32).toString('base64url');
 
 router.get('/:provider', (req, res) => {
     const { provider, params, cookie } = res.locals;
-    const state = random();
+    const state = (req.query.recover === 'password' ? 'reset-' : '') + random();
     const verifier = random();
     // Vercel may parse cookies before Express, leaving JSON cookies as strings.
     res.cookie('oauth_flow', state + '.' + verifier, { ...cookie, maxAge: 600000 });
@@ -66,7 +67,7 @@ router.get('/:provider', (req, res) => {
 router.get('/:provider/callback', async (req, res) => {
     const { frontend, provider, secret, params, cookie, fail } = res.locals;
     const flow = req.cookies?.oauth_flow;
-    if (typeof flow !== 'string' || !/^[\w-]{43}\.[\w-]{43}$/.test(flow)) return fail('expired');
+    if (typeof flow !== 'string' || !/^(?:reset-)?[\w-]{43}\.[\w-]{43}$/.test(flow)) return fail('expired');
     const [state, verifier] = flow.split('.');
     if (state !== req.query.state) return fail('expired');
     res.clearCookie('oauth_flow', cookie);
@@ -80,8 +81,16 @@ router.get('/:provider/callback', async (req, res) => {
             })
         });
         if (!result.access_token) return fail('failed');
-        const { id, email } = await identity(result.access_token);
+        const { id, email, hostedDomain } = await identity(result.access_token);
         if (!id || !email) return fail('email');
+        if (state.startsWith('reset-')) {
+            // Google may have verified a third-party mailbox only at signup.
+            const normalized = email.trim().toLowerCase();
+            const retry = frontend + '/forgot-password?error=google';
+            if (!normalized.endsWith('@gmail.com') && !hostedDomain) return res.redirect(retry);
+            const recovery = await createResetLink(normalized, 'google');
+            return res.redirect(recovery?.link || retry);
+        }
         const oauthId = req.params.provider + ':' + id;
         let user = await User.findOne({ oauthId });
         if (!user) {
@@ -95,7 +104,7 @@ router.get('/:provider/callback', async (req, res) => {
                 username: normalized.split('@')[0] + '-' + randomBytes(4).toString('hex')
             });
         }
-        const token = jwt.sign({ id: user._id, username: user.username }, process.env.JWT_SECRET, { expiresIn: '1d' });
+        const token = jwt.sign({ id: user._id, username: user.username, sessionVersion: user.sessionVersion }, process.env.JWT_SECRET, { expiresIn: '1d' });
         res.cookie('token', token, { ...tokenCookieOptions(req), maxAge: 86400000 });
         return res.redirect(frontend + '/dashboard');
     } catch (error) {

@@ -13,6 +13,10 @@ const userSchema=new mongoose.Schema({
         required:true,
     },
     oauthId: { type: String, unique: true, sparse: true },
+    sessionVersion: { type: Number, default: 0 },
+    resetTokenHash: { type: String, select: false, index: true, sparse: true },
+    resetExpiresAt: { type: Date, select: false },
+    resetEmailSentAt: { type: Date, select: false },
     password:{
         type:String,
         required: function () { return !this.oauthId },

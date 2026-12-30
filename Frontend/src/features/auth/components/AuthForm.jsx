@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
 import { googleLoginUrl } from '../services/auth.api.js';
 import { useAuth } from '../hooks/useAuth.js';
@@ -29,6 +29,7 @@ export default function AuthForm({ mode }) {
   const isRegister = mode === 'register';
   const { handleLogin, handleRegister, loading } = useAuth();
   const navigate = useNavigate();
+  const { state } = useLocation();
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [query] = useSearchParams();
@@ -82,7 +83,7 @@ export default function AuthForm({ mode }) {
       <div className="auth-card-inner">
         <div className="auth-intro">
           <h2 id="auth-heading">{isRegister ? 'Create your account' : 'Welcome back'}</h2>
-          <p>{isRegister ? 'Save your reports and practice for interviews.' : 'Sign in to your career workspace.'}</p>
+          <p>{isRegister ? 'Save your reports and practice for interviews.' : state?.passwordReset ? 'Password updated. Sign in with your new password.' : 'Sign in to your career workspace.'}</p>
         </div>
         {errorMessage && <p className="auth-error" role="alert">{errorMessage}</p>}
         <form onSubmit={handleSubmit} aria-busy={pending}>
@@ -103,7 +104,10 @@ export default function AuthForm({ mode }) {
             </div>
           </div>
           <div className="input-group">
-            <label htmlFor="password">Password</label>
+            <div className="auth-label-row">
+              <label htmlFor="password">Password</label>
+              {!isRegister && <Link to="/forgot-password">Forgot password?</Link>}
+            </div>
             <div className="auth-field">
               <LockKeyhole size={18} aria-hidden="true" />
               <input

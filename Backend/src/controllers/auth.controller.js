@@ -49,7 +49,7 @@ if(isUserAlreadyRegistered){
     email,
     password:hashedPassword
 })
-   const token=jwt.sign({id:user._id,username:user.username
+   const token=jwt.sign({id:user._id,username:user.username, sessionVersion:user.sessionVersion
 
    },process.env.JWT_SECRET,
    {
@@ -96,7 +96,7 @@ async function loginUserController(req,res){
     }   
 
 
-    const token=jwt.sign({id:user._id,username:user.username},process.env.JWT_SECRET,{
+    const token=jwt.sign({id:user._id,username:user.username,sessionVersion:user.sessionVersion},process.env.JWT_SECRET,{
         expiresIn:"1d"
     })
 res.cookie("token", token, {
